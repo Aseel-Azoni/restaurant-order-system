@@ -9,30 +9,14 @@ use Illuminate\Support\Facades\DB;
 
 class StatsController extends Controller
 {
-    // GET /api/stats   (admin only): used by the Admin dashboard
+    // GET /api/stats  (admin only): used by the Admin dashboard
     public function __invoke()
     {
-        $today = now()->toDateString();
-
-        $byStatus = array_fill_keys(['New', 'Sent', 'Preparing', 'Ready', 'Served', 'Paid', 'Cancelled'], 0);
+        $byStatus = array_fill_keys(['New', 'Sent', 'Preparing', 'Ready', 'Served', 'Paid'], 0);
         foreach (Order::select('status', DB::raw('count(*) as c'))->groupBy('status')->get() as $row) {
-            $byStatus[$row->status] = (int) $row->c;
-        }
-
-        // sales of the paid orders on one day
-        $sales = function (string $date): float {
-            return round((float) DB::table('order_items')
-                ->join('orders', 'orders.id', '=', 'order_items.order_id')
-                ->where('orders.status', 'Paid')
-                ->whereDate('orders.updated_at', $date)
-                ->selectRaw('COALESCE(SUM(order_items.price * order_items.quantity), 0) as total')
-                ->value('total'), 2);
-        };
-
-        $last7 = [];
-        for ($i = 6; $i >= 0; $i--) {
-            $date = now()->subDays($i)->toDateString();
-            $last7[] = ['date' => $date, 'total' => $sales($date)];
+            if (array_key_exists($row->status, $byStatus)) {
+                $byStatus[$row->status] = (int) $row->c;
+            }
         }
 
         $top = DB::table('order_items')
@@ -42,19 +26,25 @@ class StatsController extends Controller
             ->groupBy('order_items.menu_item_id', 'order_items.name')
             ->orderByDesc('quantity')
             ->limit(5)
-            ->get();
+            ->get()
+            ->map(fn ($r) => ['name' => $r->name, 'quantity' => (int) $r->quantity])
+            ->values();
+
+        $latest = Order::with(['items', 'table'])->orderByDesc('id')->limit(5)->get()
+            ->map(fn ($o) => [
+                'id'           => $o->id,
+                'table_number' => optional($o->table)->number,
+                'status'       => $o->status,
+                'total'        => round((float) $o->items->sum(fn ($i) => $i->price * $i->quantity), 2),
+                'created_at'   => $o->created_at->format('H:i'),
+            ])->values();
 
         return response()->json([
-            'service'            => 'order',
-            'total_tables'       => RestaurantTable::count(),
-            'active_tables'      => RestaurantTable::where('status', 'occupied')->count(),
-            'total_orders'       => Order::count(),
-            'orders_today'       => Order::whereDate('created_at', $today)->count(),
-            'orders_by_status'   => $byStatus,
-            'sales_today'        => $sales($today),
-            'sales_last_7_days'  => $last7,
-            'top_items'          => $top,
-            'latest_orders'      => Order::with(['items', 'table'])->orderByDesc('id')->limit(5)->get(),
+            'orders_today'     => Order::whereDate('created_at', now()->toDateString())->count(),
+            'active_tables'    => RestaurantTable::where('status', 'occupied')->count(),
+            'orders_by_status' => $byStatus,
+            'top_items'        => $top,
+            'latest_orders'    => $latest,
         ]);
     }
 }
