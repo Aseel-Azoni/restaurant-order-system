@@ -27,6 +27,9 @@ class InvoiceController extends Controller
     {
         $data = $request->validated();
 
+        $user = $request->attributes->get('auth_user');
+        $data['cashier_id'] = $user['id'];
+
         $subtotal = 0;
 
         foreach ($data['items'] as $item) {
