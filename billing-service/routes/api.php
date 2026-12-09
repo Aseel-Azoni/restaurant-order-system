@@ -3,11 +3,26 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\StatsController;
 
-Route::apiResource('invoices', InvoiceController::class);
+Route::middleware('verify.token:cashier,admin')->group(function () {
 
-Route::get('payments', [PaymentController::class, 'index']);
+    Route::apiResource('invoices', InvoiceController::class)
+        ->only(['index', 'show']);
 
-Route::get('payments/{id}', [PaymentController::class, 'show']);
+    Route::get('payments', [PaymentController::class, 'index']);
 
-Route::post('payments', [PaymentController::class, 'store']);
+    Route::get('payments/{id}', [PaymentController::class, 'show']);
+
+    Route::get('stats', [StatsController::class, 'index']);
+
+});
+
+Route::middleware('verify.token:cashier')->group(function () {
+
+    Route::apiResource('invoices', InvoiceController::class)
+        ->only(['store', 'update', 'destroy']);
+
+    Route::post('payments', [PaymentController::class, 'store']);
+
+});
