@@ -2,18 +2,21 @@
 
 return [
 
-'admin' => [
-    'url' => env('ADMIN_SERVICE_URL', 'http://127.0.0.1:8001'),
-],
+    'admin' => [
+        'url' => env('ADMIN_SERVICE_URL', 'http://127.0.0.1:8001'),
+    ],
+
+    'order' => [
+        'url' => env('ORDER_SERVICE_URL', 'http://127.0.0.1:8002'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
     |--------------------------------------------------------------------------
     |
     | This file is for storing the credentials for third party services such
-    | as Resend, Postmark, AWS, and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
+    | as Resend, Postmark, AWS, and more.
     |
     */
 
@@ -39,4 +42,5 @@ return [
     ],
 
 ];
+
 
