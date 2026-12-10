@@ -16,10 +16,6 @@ class StoreInvoiceRequest extends FormRequest
         return [
             'order_id' => 'required|integer|min:1',
             'discount' => 'required|numeric|min:0|max:100',
-            'items' => 'required|array|min:1',
-            'items.*.item_name' => 'required|string|max:255',
-            'items.*.quantity' => 'required|integer|min:1',
-            'items.*.unit_price' => 'required|numeric|min:0'
         ];
     }
 }
