@@ -31,6 +31,7 @@
                     <!-- Left Side Of Navbar -->
                     <ul class="navbar-nav me-auto">
                     @auth
+                    <li class="nav-item"><a class="nav-link" href="{{ route('home') }}">Dashboard</a></li>
                      <li class="nav-item"><a class="nav-link" href="{{ route('categories.index') }}">Categories</a></li>
                      <li class="nav-item"><a class="nav-link" href="{{ route('menu-items.index') }}">Menu Items</a></li>
                      <li class="nav-item"><a class="nav-link" href="{{ route('users.index') }}">Users</a></li>
