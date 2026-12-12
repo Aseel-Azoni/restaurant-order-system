@@ -14,8 +14,6 @@ Route::middleware('verify.token:cashier,admin')->group(function () {
 
     Route::get('payments/{id}', [PaymentController::class, 'show']);
 
-    Route::get('stats', [StatsController::class, 'index']);
-
 });
 
 Route::middleware('verify.token:cashier')->group(function () {
@@ -26,3 +24,10 @@ Route::middleware('verify.token:cashier')->group(function () {
     Route::post('payments', [PaymentController::class, 'store']);
 
 });
+
+Route::middleware('verify.token:admin')->group(function () {
+
+    Route::get('stats', [StatsController::class, 'index']);
+
+});
+
