@@ -10,34 +10,26 @@
     @endif
 
     <div class="d-flex justify-content-between mb-3">
-        <h3>Users</h3>
-        <a href="{{ route('users.create') }}" class="btn btn-primary">Add User</a>
+        <h3>{{ __('app.users') }}</h3>
+        <a href="{{ route('users.create') }}" class="btn btn-primary">{{ __('app.add_user') }}</a>
     </div>
 
     <form method="GET" class="row g-2 mb-3">
-        <div class="col-md-5">
-            <input type="text" name="search" value="{{ request('search') }}"
-                   class="form-control" placeholder="Search name or email...">
-        </div>
+        <div class="col-md-5"><input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="{{ __('app.search_users_placeholder') }}"></div>
         <div class="col-md-4">
             <select name="role_id" class="form-select">
-                <option value="">All roles</option>
+                <option value="">{{ __('app.all_roles') }}</option>
                 @foreach ($roles as $role)
-                    <option value="{{ $role->id }}"
-                        {{ request('role_id') == $role->id ? 'selected' : '' }}>
-                        {{ ucfirst($role->name) }}
-                    </option>
+                    <option value="{{ $role->id }}" {{ request('role_id') == $role->id ? 'selected' : '' }}>{{ __('app.roles.' . $role->name) }}</option>
                 @endforeach
             </select>
         </div>
-        <div class="col-md-3">
-            <button class="btn btn-secondary w-100">Filter</button>
-        </div>
+        <div class="col-md-3"><button class="btn btn-secondary w-100">{{ __('app.filter') }}</button></div>
     </form>
 
     <table class="table table-bordered">
         <thead>
-            <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr>
+            <tr><th>#</th><th>{{ __('app.name') }}</th><th>{{ __('app.email') }}</th><th>{{ __('app.role') }}</th><th>{{ __('app.actions') }}</th></tr>
         </thead>
         <tbody>
             @forelse ($users as $user)
@@ -45,23 +37,21 @@
                     <td>{{ $user->id }}</td>
                     <td>{{ $user->name }}</td>
                     <td>{{ $user->email }}</td>
-                    <td><span class="badge bg-primary">{{ ucfirst($user->role->name) }}</span></td>
+                    <td><span class="badge bg-primary">{{ __('app.roles.' . $user->role->name) }}</span></td>
                     <td>
-                        <a href="{{ route('users.edit', $user) }}" class="btn btn-sm btn-warning">Edit</a>
-                        <form method="POST" action="{{ route('users.destroy', $user) }}"
-                              class="d-inline" onsubmit="return confirm('Delete this user?')">
+                        <a href="{{ route('users.edit', $user) }}" class="btn btn-sm btn-warning">{{ __('app.edit') }}</a>
+                        <form method="POST" action="{{ route('users.destroy', $user) }}" class="d-inline" data-msg="{{ __('app.confirm_delete') }}" onsubmit="return confirm(this.dataset.msg)">
                             @csrf
                             @method('DELETE')
-                            <button class="btn btn-sm btn-danger">Delete</button>
+                            <button class="btn btn-sm btn-danger">{{ __('app.delete') }}</button>
                         </form>
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="text-center">No users found.</td></tr>
+                <tr><td colspan="5" class="text-center">{{ __('app.no_results') }}</td></tr>
             @endforelse
         </tbody>
     </table>
-
     {{ $users->links() }}
 </div>
 @endsection

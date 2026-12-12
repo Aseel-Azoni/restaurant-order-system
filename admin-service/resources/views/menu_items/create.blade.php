@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container">
-    <h3>Add Menu Item</h3>
+    <h3>{{ __('app.add_menu_item') }}</h3>
     <form method="POST" action="{{ route('menu-items.store') }}">
         @csrf
         @include('menu_items._form')

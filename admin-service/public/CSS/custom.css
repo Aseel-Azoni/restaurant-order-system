@@ -110,3 +110,6 @@ body::after  { bottom: 0; left: 0; transform: scale(-1, -1); }
 .status-served     { background: #6f9f6a; }                  /* ماتشا */
 .status-paid       { background: #6d4a63; }                  /* برقوقي */
 .status-cancelled  { background: #a63d40; }                  /* أحمر طوبي */
+/* RTL: mirror the branches */
+[dir="rtl"] body::before { right: auto; left: 0; transform: scaleX(-1); }
+[dir="rtl"] body::after  { left: auto; right: 0; transform: scale(1, -1); }

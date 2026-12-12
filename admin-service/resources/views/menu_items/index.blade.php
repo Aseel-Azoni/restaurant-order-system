@@ -10,37 +10,26 @@
     @endif
 
     <div class="d-flex justify-content-between mb-3">
-        <h3>Menu Items</h3>
-        <a href="{{ route('menu-items.create') }}" class="btn btn-primary">Add Menu Item</a>
+        <h3>{{ __('app.menu_items') }}</h3>
+        <a href="{{ route('menu-items.create') }}" class="btn btn-primary">{{ __('app.add_menu_item') }}</a>
     </div>
 
     <form method="GET" class="row g-2 mb-3">
-        <div class="col-md-5">
-            <input type="text" name="search" value="{{ request('search') }}"
-                   class="form-control" placeholder="Search...">
-        </div>
+        <div class="col-md-5"><input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="{{ __('app.search_placeholder') }}"></div>
         <div class="col-md-4">
             <select name="category_id" class="form-select">
-                <option value="">All categories</option>
+                <option value="">{{ __('app.all_categories') }}</option>
                 @foreach ($categories as $category)
-                    <option value="{{ $category->id }}"
-                        {{ request('category_id') == $category->id ? 'selected' : '' }}>
-                        {{ $category->name_en }}
-                    </option>
+                    <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
                 @endforeach
             </select>
         </div>
-        <div class="col-md-3">
-            <button class="btn btn-secondary w-100">Filter</button>
-        </div>
+        <div class="col-md-3"><button class="btn btn-secondary w-100">{{ __('app.filter') }}</button></div>
     </form>
 
     <table class="table table-bordered">
         <thead>
-            <tr>
-                <th>#</th><th>Name (EN)</th><th>Name (AR)</th><th>Category</th>
-                <th>Price</th><th>Status</th><th>Actions</th>
-            </tr>
+            <tr><th>#</th><th>{{ __('app.name_en') }}</th><th>{{ __('app.name_ar') }}</th><th>{{ __('app.category') }}</th><th>{{ __('app.price') }}</th><th>{{ __('app.availability') }}</th><th>{{ __('app.actions') }}</th></tr>
         </thead>
         <tbody>
             @forelse ($items as $item)
@@ -48,31 +37,29 @@
                     <td>{{ $item->id }}</td>
                     <td>{{ $item->name_en }}</td>
                     <td>{{ $item->name_ar }}</td>
-                    <td>{{ $item->category->name_en }}</td>
+                    <td>{{ $item->category->name }}</td>
                     <td>{{ number_format($item->price, 2) }}</td>
                     <td>
                         @if ($item->is_available)
-                            <span class="badge bg-success">Available</span>
+                            <span class="badge bg-success">{{ __('app.available') }}</span>
                         @else
-                            <span class="badge bg-secondary">Not available</span>
+                            <span class="badge bg-secondary">{{ __('app.not_available') }}</span>
                         @endif
                     </td>
                     <td>
-                        <a href="{{ route('menu-items.edit', $item) }}" class="btn btn-sm btn-warning">Edit</a>
-                        <form method="POST" action="{{ route('menu-items.destroy', $item) }}"
-                              class="d-inline" onsubmit="return confirm('Delete this item?')">
+                        <a href="{{ route('menu-items.edit', $item) }}" class="btn btn-sm btn-warning">{{ __('app.edit') }}</a>
+                        <form method="POST" action="{{ route('menu-items.destroy', $item) }}" class="d-inline" data-msg="{{ __('app.confirm_delete') }}" onsubmit="return confirm(this.dataset.msg)">
                             @csrf
                             @method('DELETE')
-                            <button class="btn btn-sm btn-danger">Delete</button>
+                            <button class="btn btn-sm btn-danger">{{ __('app.delete') }}</button>
                         </form>
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="text-center">No menu items found.</td></tr>
+                <tr><td colspan="7" class="text-center">{{ __('app.no_results') }}</td></tr>
             @endforelse
         </tbody>
     </table>
-
     {{ $items->links() }}
 </div>
 @endsection

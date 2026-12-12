@@ -40,7 +40,7 @@ class MenuItemController extends Controller
         MenuItem::create($request->validated());
 
         return redirect()->route('menu-items.index')
-            ->with('success', 'Menu item created successfully.');
+            ->with('success', __('app.menu_item_created'));
     }
 
     public function edit(MenuItem $menu_item)
@@ -55,7 +55,7 @@ class MenuItemController extends Controller
         $menu_item->update($request->validated());
 
         return redirect()->route('menu-items.index')
-            ->with('success', 'Menu item updated successfully.');
+            ->with('success', __('app.menu_item_updated'));
     }
 
     public function destroy(MenuItem $menu_item)
@@ -63,6 +63,6 @@ class MenuItemController extends Controller
         $menu_item->delete();
 
         return redirect()->route('menu-items.index')
-            ->with('success', 'Menu item deleted successfully.');
+            ->with('success', __('app.menu_item_deleted'));
     }
 }

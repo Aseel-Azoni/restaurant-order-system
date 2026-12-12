@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container">
-    <h3>Edit Category</h3>
+    <h3>{{ __('app.edit_category') }}</h3>
     <form method="POST" action="{{ route('categories.update', $category) }}">
         @csrf
         @method('PUT')
