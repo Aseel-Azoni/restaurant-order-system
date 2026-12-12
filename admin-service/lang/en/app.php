@@ -90,4 +90,20 @@ return [
     'roles' => [
         'admin' => 'Admin', 'waiter' => 'Waiter', 'chef' => 'Chef', 'cashier' => 'Cashier',
     ],
+    // ---- Tables (Order Service) ----
+    'tables' => 'Tables',
+    'add_table' => 'Add table',
+    'edit_table' => 'Edit table',
+    'table_number' => 'Table number',
+    'seats' => 'Seats',
+    'all_statuses' => 'All statuses',
+    'search_table_placeholder' => 'Search by table number...',
+    'table_created' => 'Table created successfully.',
+    'table_updated' => 'Table updated successfully.',
+    'table_deleted' => 'Table deleted successfully.',
+    'table_has_orders' => 'This table has orders and cannot be deleted.',
+    'table_not_found' => 'Table not found.',
+    'no_permission' => 'You do not have permission to do this.',
+    'api_error' => 'Something went wrong while contacting the service.',
+    'table_status' => ['free' => 'Free', 'occupied' => 'Occupied'],
 ];

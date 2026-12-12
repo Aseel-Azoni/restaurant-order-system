@@ -6,7 +6,7 @@ use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\TableController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route(auth()->check() ? 'home' : 'login');
 });
 
 Auth::routes(['register' => false]);
@@ -35,4 +35,5 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('categories', CategoryController::class)->except('show');
     Route::resource('menu-items', MenuItemController::class)->except('show');
     Route::resource('users', UserController::class)->except('show');
+    Route::resource('tables', TableController::class)->except('show');
 });
