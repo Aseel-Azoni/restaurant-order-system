@@ -5,10 +5,15 @@ use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\StatsController;
 use App\Http\Controllers\Api\TableController;
 use App\Http\Controllers\Api\TicketController;
+use App\Http\Controllers\SoapController;
 use Illuminate\Support\Facades\Route;
 
 // public: quick check that the service is running
 Route::get('/ping', fn () => response()->json(['service' => 'order', 'status' => 'ok']));
+
+// ---- SOAP web service (XML). The rest of this service is REST (JSON). ----
+Route::get('/soap/orders', [SoapController::class, 'wsdl']);   // GET /api/soap/orders?wsdl
+Route::middleware('verify.token:admin,waiter,chef,cashier')->post('/soap/orders', [SoapController::class, 'handle']);
 
 // ---- Tables: Admin CRUD, Waiter read + update status ----
 Route::middleware('verify.token:admin,waiter')->group(function () {
