@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420">
+  <defs>
+    <g id="f">
+      <g fill="#f9c7d4" stroke="#f08fae" stroke-width=".8">
+        <ellipse cx="0" cy="-10" rx="7" ry="10"/>
+        <ellipse cx="0" cy="-10" rx="7" ry="10" transform="rotate(72)"/>
+        <ellipse cx="0" cy="-10" rx="7" ry="10" transform="rotate(144)"/>
+        <ellipse cx="0" cy="-10" rx="7" ry="10" transform="rotate(216)"/>
+        <ellipse cx="0" cy="-10" rx="7" ry="10" transform="rotate(288)"/>
+      </g>
+      <g stroke="#c23a66" stroke-width=".8">
+        <path d="M0 0 L0 -6 M0 0 L5.7 -1.9 M0 0 L3.5 4.8 M0 0 L-3.5 4.8 M0 0 L-5.7 -1.9"/>
+      </g>
+      <circle r="2.6" fill="#e0527e"/>
+    </g>
+  </defs>
+
+  <g fill="none" stroke="#5a3a2e" stroke-linecap="round">
+    <path d="M600 30 C500 50 420 100 320 135 S130 195 10 185" stroke-width="9"/>
+    <path d="M430 75 C410 110 385 135 345 160" stroke-width="5"/>
+    <path d="M320 135 C300 95 265 70 240 35" stroke-width="5"/>
+    <path d="M205 165 C185 205 165 225 130 255" stroke-width="4"/>
+    <path d="M520 45 C515 20 500 5 480 -5" stroke-width="4"/>
+  </g>
+
+  <use href="#f" transform="translate(570 36) scale(1.1)"/>
+  <use href="#f" transform="translate(505 52) scale(1.3)"/>
+  <use href="#f" transform="translate(455 78)"/>
+  <use href="#f" transform="translate(395 105) scale(1.2)"/>
+  <use href="#f" transform="translate(350 130) scale(1.4)"/>
+  <use href="#f" transform="translate(285 152)"/>
+  <use href="#f" transform="translate(230 170) scale(1.2)"/>
+  <use href="#f" transform="translate(170 185)"/>
+  <use href="#f" transform="translate(100 190) scale(1.3)"/>
+  <use href="#f" transform="translate(40 185)"/>
+  <use href="#f" transform="translate(418 100)"/>
+  <use href="#f" transform="translate(385 135) scale(1.1)"/>
+  <use href="#f" transform="translate(350 158) scale(.9)"/>
+  <use href="#f" transform="translate(300 95) scale(1.1)"/>
+  <use href="#f" transform="translate(268 70)"/>
+  <use href="#f" transform="translate(242 38) scale(1.2)"/>
+  <use href="#f" transform="translate(190 200)"/>
+  <use href="#f" transform="translate(160 225) scale(1.1)"/>
+  <use href="#f" transform="translate(132 253)"/>
+  <use href="#f" transform="translate(515 22)"/>
+  <use href="#f" transform="translate(482 -3)"/>
+
+  <g fill="#e98aa8">
+    <circle cx="470" cy="60" r="4"/>
+    <circle cx="330" cy="110" r="4"/>
+    <circle cx="205" cy="150" r="4"/>
+    <circle cx="75" cy="205" r="3.5"/>
+  </g>
+</svg>
