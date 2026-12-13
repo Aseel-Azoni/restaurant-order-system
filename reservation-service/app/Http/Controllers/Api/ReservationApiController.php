@@ -56,6 +56,9 @@ class ReservationApiController extends Controller
         $user = $request->attributes->get('auth_user');
 
         if ($data['status'] === 'checked_in') {
+            // Only a waiter may check a guest in (admin can only confirm/cancel)
+            abort_unless(($user['role'] ?? null) === 'waiter', 403);
+            
             $this->service->checkIn($reservation, $user['id'], $request->attributes->get('auth_token'));
         } else {
             $this->service->changeStatus($reservation, $data['status']);

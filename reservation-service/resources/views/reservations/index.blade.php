@@ -3,10 +3,12 @@
 @section('title', __('messages.nav.reservations'))
 
 @section('content')
+@php $isWaiter = ($authUser['role'] ?? null) === 'waiter'; @endphp
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h4 mb-0">{{ __('messages.nav.reservations') }}</h1>
-    <a href="{{ route('reservations.create') }}" class="btn btn-primary">{{ __('messages.reservations.new') }}</a>
-</div>
+    @if ($isWaiter)
+        <a href="{{ route('reservations.create') }}" class="btn btn-primary">{{ __('messages.reservations.new') }}</a>
+    @endif</div>
 
 <form method="GET" action="{{ route('reservations.index') }}" class="row g-2 mb-3">
     <div class="col-auto">
@@ -45,11 +47,12 @@
                 <td>{{ $reservation->guests }}</td>
                 <td><span class="badge text-bg-secondary">{{ __('messages.status.' . $reservation->status) }}</span></td>
                 <td class="text-end">
-                    @if (in_array($reservation->status, ['pending', 'confirmed']))
+                    @if ($isWaiter && in_array($reservation->status, ['pending', 'confirmed']))
                         <a href="{{ route('reservations.edit', $reservation) }}" class="btn btn-sm btn-outline-primary">{{ __('messages.common.edit') }}</a>
                     @endif
 
                     @foreach ($reservation->allowedTransitions() as $next)
+                        @continue($next === 'checked_in' && ! $isWaiter)
                         <form method="POST" action="{{ route('reservations.status', $reservation) }}" class="d-inline"
                               @if (in_array($next, ['cancelled', 'no_show'])) onsubmit="return confirm('{{ __('messages.common.are_you_sure') }}');" @endif>
                             @csrf
