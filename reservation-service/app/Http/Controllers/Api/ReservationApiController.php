@@ -37,8 +37,11 @@ class ReservationApiController extends Controller
     {
         $user = $request->attributes->get('auth_user');
 
-        $reservation = $this->service->create($request->validated(), $user['id']);
-
+        $reservation = $this->service->create(
+            $request->validated(),
+            $user['id'],
+            $request->attributes->get('auth_token')
+        );
         return (new ReservationResource($reservation->load('room')))
             ->response()
             ->setStatusCode(201);

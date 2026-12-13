@@ -28,9 +28,9 @@ class ReservationService
     {
     }
 
-    public function create(array $data, int $userId): Reservation
+    public function create(array $data, int $userId, ?string $token = null): Reservation
     {
-        $this->assertCanBook($data);
+        $this->assertCanBook($data, null, $token);
 
 
         return Reservation::create($data + [
@@ -39,7 +39,7 @@ class ReservationService
         ]);
     }
 
-    public function update(Reservation $reservation, array $data): Reservation
+    public function update(Reservation $reservation, array $data, ?string $token = null): Reservation
     {
         if (! in_array($reservation->status, ['pending', 'confirmed'], true)) {
             throw ValidationException::withMessages([
@@ -48,7 +48,7 @@ class ReservationService
         }
 
         // Pass the current id so the reservation does not conflict with itself.
-        $this->assertCanBook($data, $reservation->id);
+        $this->assertCanBook($data, $reservation->id, $token);
 
         $reservation->update($data);
 
@@ -108,17 +108,18 @@ class ReservationService
      */
     public function promoteFromWaitingList(Reservation $freed): ?Reservation
     {
-        // Table capacity is checked in task 3.3, once Hadeel's service is connected.
-        $capacity = $freed->room_id
+        // The scheduled command has no user token, so table seats cannot be read here.
+        // A table is safe if the new party is not larger than the one that left.
+        $limit = $freed->room_id
             ? Room::whereKey($freed->room_id)->value('capacity')
-            : null;
+            : $freed->guests;
 
         $entry = WaitingList::query()
             ->where('status', 'waiting')
             ->whereDate('reservation_date', $freed->reservation_date->toDateString())
             ->where('start_time', '>=', $freed->start_time)
             ->where('end_time', '<=', $freed->end_time)
-            ->when($capacity, fn ($q) => $q->where('guests', '<=', $capacity))
+            ->where('guests', '<=', $limit)            
             ->orderBy('created_at')
             ->orderBy('id')
             ->lockForUpdate()
@@ -208,13 +209,12 @@ class ReservationService
     }
 
 
-    private function assertCanBook(array $data, ?int $ignoreId = null): void
+   private function assertCanBook(array $data, ?int $ignoreId = null, ?string $token = null): void
     {
         $roomId  = $data['room_id'] ?? null;
         $tableId = $data['table_id'] ?? null;
 
         // Guests must fit in the room.
-        // (Table seats are checked in task 3.3, using Hadeel's service.)
         if ($roomId) {
             $room = Room::findOrFail($roomId);
 
@@ -223,6 +223,11 @@ class ReservationService
                     'guests' => __('messages.reservations.error_capacity', ['capacity' => $room->capacity]),
                 ]);
             }
+        }
+
+        // Guests must fit at the table (its seats live in the Order Service).
+        if ($tableId) {
+            $this->assertTableFits((int) $tableId, (int) $data['guests'], $token);
         }
 
         if ($this->hasConflict(
@@ -235,6 +240,30 @@ class ReservationService
         )) {
             throw ValidationException::withMessages([
                 'start_time' => __('messages.reservations.error_conflict'),
+            ]);
+
+        }
+    }
+
+    private function assertTableFits(int $tableId, int $guests, ?string $token): void
+    {
+        try {
+            $table = $this->orders->table($tableId, $token);
+        } catch (RuntimeException) {
+            throw ValidationException::withMessages([
+                'table_id' => __('messages.reservations.error_tables_unavailable'),
+            ]);
+        }
+
+        if (! $table) {
+            throw ValidationException::withMessages([
+                'table_id' => __('messages.reservations.error_table_not_found'),
+            ]);
+        }
+
+        if ($guests > (int) $table['seats']) {
+            throw ValidationException::withMessages([
+                'guests' => __('messages.reservations.error_table_capacity', ['seats' => $table['seats']]),
             ]);
         }
     }

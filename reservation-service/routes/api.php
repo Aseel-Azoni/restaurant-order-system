@@ -17,12 +17,14 @@ Route::middleware('auth.token')->group(function () {
         Route::get('/rooms', [RoomApiController::class, 'index']);
         Route::get('/reservations', [ReservationApiController::class, 'index']);
         Route::patch('/reservations/{reservation}/status', [ReservationApiController::class, 'updateStatus']);
+        Route::get('/rooms/{room}', [RoomApiController::class, 'show']);
     });
 
     Route::middleware('role:admin')->group(function () {
         Route::post('/rooms', [RoomApiController::class, 'store']);
         Route::put('/rooms/{room}', [RoomApiController::class, 'update']);
         Route::get('/stats', StatsController::class);
+        Route::delete('/rooms/{room}', [RoomApiController::class, 'destroy']);
     });
 
     Route::middleware('role:waiter')->group(function () {

@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,18 +14,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-       User::create([
-            'name'     => 'Admin',
-            'email'    => 'admin@test.com',
-            'password' => 'password',
-            'role'     => 'admin',
-        ]);
-
-        User::create([
-            'name'     => 'Waiter',
-            'email'    => 'waiter@test.com',
-            'password' => 'password',
-            'role'     => 'waiter',
+        // Users live in the Admin Service (its own seeder creates one user per role).
+        $this->call([
+            RoomSeeder::class,
+            ReservationSeeder::class,
+            WaitingListSeeder::class,
         ]);
     }
 }

@@ -33,4 +33,21 @@ class RoomApiController extends Controller
 
         return new RoomResource($room);
     }
+
+    public function show(Room $room)
+    {
+        return new RoomResource($room);
+    }
+
+    public function destroy(Room $room)
+    {
+        // A room with upcoming reservations cannot be deleted (same rule as the web page).
+        if ($room->hasUpcomingReservations()) {
+            return response()->json(['message' => __('messages.rooms.cannot_delete')], 409);
+        }
+
+        $room->delete();
+
+        return response()->json(['message' => 'Room deleted successfully.'], 200);
+    }
 }

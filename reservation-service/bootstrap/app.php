@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role'       => \App\Http\Middleware\EnsureRole::class,
             'auth.token' => \App\Http\Middleware\AuthenticateWithToken::class,
+            'web.auth'   => \App\Http\Middleware\AuthenticateWebSession::class,
         ]);
 
         $middleware->web(append: [
