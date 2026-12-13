@@ -6,7 +6,7 @@
 
 <a class="visually-hidden-focusable" href="#main">{{ __('messages.nav.skip') }}</a>
 
-<nav class="navbar navbar-expand navbar-dark bg-dark" aria-label="{{ __('messages.nav.main') }}">
+<nav class="navbar navbar-expand navbar-dark app-navbar" aria-label="{{ __('messages.nav.main') }}">
     <div class="container">
         <span class="navbar-brand">{{ __('messages.app_name') }}</span>
 
@@ -70,7 +70,7 @@
     </div>
 </nav>
 
-<main id="main" class="container py-4">
+<main id="main" class="container app-main">
     @if (session('success'))
         <div class="alert alert-success" role="alert">{{ session('success') }}</div>
     @endif
