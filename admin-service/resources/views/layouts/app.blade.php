@@ -60,6 +60,11 @@
                                     <i class="bi bi-people"></i> {{ __('app.users') }}
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('web-services') ? 'active' : '' }}" href="{{ route('web-services') }}">
+                                    <i class="bi bi-diagram-3"></i> SOAP/REST
+                                </a>
+                            </li>
                         @endif
                     </ul>
                 @endauth

@@ -37,5 +37,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('menu-items', MenuItemController::class)->except('show');
     Route::resource('users', UserController::class)->except('show');
     Route::resource('tables', TableController::class)->except('show');
-        Route::resource('rooms', RoomController::class)->except('show');
+    Route::resource('rooms', RoomController::class)->except('show');
+    Route::get('web-services', [\App\Http\Controllers\WebServiceDemoController::class, 'index'])->name('web-services');
 });

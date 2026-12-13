@@ -1,66 +1,122 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Admin Service (Sakura House)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Admin Service of the **Restaurant Order System** (CS383 project, Laravel microservices).
+It handles authentication, users and roles, the menu (categories and menu items) and the Admin dashboard.
+It issues the Sanctum Bearer tokens that the Order, Reservation and Billing services verify.
 
-## About Laravel
+| Item | Value |
+|---|---|
+| Framework | Laravel 10, Sanctum, Blade + Bootstrap |
+| Port | 8001 (web and API) |
+| Token-verification instance | 8011 (see "Running") |
+| Database | `admin_db` (MySQL) |
+| Languages | English and Arabic (RTL) |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Requirements
+PHP 8.1+, Composer, MySQL, Node.js + npm.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Setup
+```bash
+cd admin-service
+composer install
+copy .env.example .env        # Windows (use cp on Linux/macOS)
+php artisan key:generate
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Edit `.env`:
+```
+DB_DATABASE=admin_db
+DB_USERNAME=...
+DB_PASSWORD=...
 
-## Learning Laravel
+ORDER_SERVICE_URL=http://<order-service-ip>:8002
+RESERVATION_SERVICE_URL=http://<reservation-service-ip>:8003
+BILLING_SERVICE_URL=http://<billing-service-ip>:8004
+DASHBOARD_USE_MOCK=false
+```
+Use the real IP address of each laptop, not `localhost`. Never commit `.env`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Create the database `admin_db`, then:
+```bash
+php artisan migrate --seed
+npm install
+npm run build
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Running
+Start two instances (`php artisan serve` handles one request at a time, so the second instance answers the token checks of the other services):
+```bash
+php artisan serve --host=0.0.0.0 --port=8001
+php artisan serve --host=0.0.0.0 --port=8011
+```
+Other services set `ADMIN_SERVICE_URL=http://<admin-ip>:8011` in their `.env`.
+Windows: set the network to Private and allow ports 8001-8004 and 8011 in the firewall.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Demo users (seeded, for testing only)
+| Role | Email | Password |
+|---|---|---|
+| admin | admin@example.com | password123 |
+| waiter | waiter@example.com | password123 |
+| chef | chef@example.com | password123 |
+| cashier | cashier@example.com | password123 |
 
-## Laravel Sponsors
+The seeders also create 5 categories and 21 menu items (English and Arabic names).
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Web pages (admin only)
+| Page | Path |
+|---|---|
+| Dashboard (stats from the 3 other services) | `/home` |
+| Categories | `/categories` |
+| Menu items | `/menu-items` |
+| Users | `/users` |
+| Tables (stored in Order Service) | `/tables` |
+| Rooms (stored in Reservation Service) | `/rooms` |
+| SOAP vs REST demonstration | `/web-services` |
 
-### Premium Partners
+## API
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| POST | `/api/login` | public | Returns a Bearer token and the user's role |
+| POST | `/api/logout` | signed in | Revokes the current token |
+| GET | `/api/me` | signed in | User id, name, email, role (used by other services to verify tokens) |
+| GET | `/api/menu-items` | all roles | Menu list (`?available=1`) |
+| GET | `/api/menu-items/{id}` | all roles | One menu item |
+| GET | `/api/stats` | admin | Admin statistics |
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+Send `Accept: application/json` and `Authorization: Bearer <token>`.
+No token returns 401, a role without permission returns 403.
 
-## Contributing
+Quick test:
+```bash
+curl -X POST http://<admin-ip>:8001/api/login -H "Accept: application/json" -H "Content-Type: application/json" -d '{"email":"admin@example.com","password":"password123"}'
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Communication with other services
+- Calls received: `GET /api/me` from all services (token check); menu endpoints from the Order Service.
+- Calls made: `GET /api/stats` on the Order, Reservation and Billing services (dashboard); `/api/tables` (Order) and `/api/rooms` (Reservation) for the Tables and Rooms screens; `POST /api/soap/orders` (Order) for the SOAP demonstration.
+- If a service is down, the page shows a clear message instead of an error.
 
-## Code of Conduct
+## Roles and access
+| Role | Admin Service |
+|---|---|
+| admin | Full access to all pages and the API |
+| waiter, chef, cashier | Log in and read the menu through the API; the admin pages return 403 |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Project structure (main parts)
+```
+app/Http/Controllers      web controllers (categories, menu items, users, tables, rooms, web services)
+app/Http/Controllers/Api  AuthController, MenuItemApiController, StatsController
+app/Http/Middleware       CheckRole (role middleware), SetLocale
+app/Http/Requests         Form Requests (validation)
+app/Services              API clients for the Order and Reservation services, dashboard data
+database/migrations       roles, users, categories, menu_items, tokens
+database/seeders          roles, users, menu
+lang/en, lang/ar          translations
+resources/views           Blade views (layouts, dashboard, CRUD pages, web-services)
+routes/web.php, api.php   routes
+```
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Troubleshooting
+- **Order/Reservation/Billing unavailable on the dashboard:** check the three `*_SERVICE_URL` values, that the other services are running, and `php artisan config:clear`.
+- **Other services get 401:** their `ADMIN_SERVICE_URL` must point to the 8011 instance, and the Admin Service must be running.
+- **Page cannot be reached from another laptop:** start with `--host=0.0.0.0`, set the network to Private and add the firewall rule.
