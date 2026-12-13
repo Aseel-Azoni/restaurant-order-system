@@ -39,8 +39,16 @@
             '</div></div></div>';
     }
 
+    const LATE_MINUTES = 10;
+
+    function isLate(tk) {
+        if (tk.status === 'Ready' || !tk.created_at) return false;
+        return (Date.now() - new Date(tk.created_at).getTime()) / 60000 >= LATE_MINUTES;
+    }
+
     function ticketHtml(tk, col) {
         const o = tk.order || {};
+        const late = isLate(tk);
         const items = (o.items || []).map(function (i) {
             return '<li><span>' + esc(i.name) +
                 (i.notes ? '<span class="note">' + esc(i.notes) + '</span>' : '') +
@@ -54,9 +62,10 @@
             action = '<button class="btn btn-sm btn-primary w-100" data-id="' + tk.id + '" data-to="Ready"><i class="bi bi-check2-circle"></i> ' + esc(t.mark_ready) + '</button>';
         }
 
-        return '<div class="ticket-card ' + col.cls + '">' +
+        return '<div class="ticket-card ' + col.cls + (late ? ' late' : '') + '">' +
             '<div class="ticket-head"><span class="num">#' + esc(o.id) + ' &middot; ' + esc(t.table) + ' ' + esc(o.table ? o.table.number : '-') + '</span>' +
-            '<small class="text-muted">' + esc(minutesAgo(tk.created_at)) + '</small></div>' +
+            '<small class="' + (late ? 'late-tag' : 'text-muted') + '"><i class="bi bi-clock' + (late ? '-history' : '') + '"></i> ' +
+            esc(minutesAgo(tk.created_at)) + (late ? ' &middot; ' + esc(t.late) : '') + '</small></div>' +
             '<ul class="ticket-items">' + items + '</ul>' + action + '</div>';
     }
 
@@ -77,7 +86,7 @@
             const list = visible.filter(function (tk) { return tk.status === col.key; });
             return '<div class="kanban-col"><h6><span>' + esc(col.title) + '</span><span class="count">' + list.length + '</span></h6>' +
                 (list.length ? list.map(function (tk) { return ticketHtml(tk, col); }).join('')
-                             : '<div class="text-center text-muted small py-4">' + esc(t.no_data) + '</div>') +
+                             : '<div class="empty-state"><i class="bi bi-inbox"></i>' + esc(t.empty_column) + '</div>') +
                 '</div>';
         }).join('');
     }
@@ -97,6 +106,7 @@
         btn.disabled = true;
         try {
             await api('/tickets/' + btn.dataset.id + '/status', 'PATCH', { status: btn.dataset.to });
+            toast(t.ticket_updated, 'success');
         } catch (e) {
             toast(e.message);
         }

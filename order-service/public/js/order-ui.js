@@ -38,14 +38,17 @@
 
     var lastToast = '';
     window.toast = function (msg, type) {
-        if (msg === lastToast) return;        // do not repeat the same error every refresh
-        lastToast = msg;
+        var isErr = !type || type === 'danger';
+        if (isErr) {
+            if (msg === lastToast) return;    // do not repeat the same error every refresh
+            lastToast = msg;
+        }
         var box = document.getElementById('toastBox');
         var el = document.createElement('div');
         el.className = 'alert alert-' + (type || 'danger') + ' shadow-sm py-2';
         el.textContent = msg;
         box.appendChild(el);
-        setTimeout(function () { el.remove(); lastToast = ''; }, 4000);
+        setTimeout(function () { el.remove(); if (isErr) lastToast = ''; }, 4000);
     };
 
     window.badge = function (status) {

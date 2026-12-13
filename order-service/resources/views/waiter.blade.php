@@ -49,11 +49,11 @@
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">{{ __('app.new_order') }}</h5>
+                <h5 class="modal-title" id="orderModalTitle">{{ __('app.new_order') }}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div class="mb-3">
+                <div class="mb-3" id="tableGroup">
                     <label class="form-label" for="orderTable">{{ __('app.select_table') }}</label>
                     <select id="orderTable" class="form-select"></select>
                 </div>
@@ -61,13 +61,13 @@
                 <div id="menuList"></div>
             </div>
             <div class="modal-footer justify-content-between">
-                <div class="form-check">
+                <div class="form-check" id="sendNowGroup">
                     <input class="form-check-input" type="checkbox" id="sendNow" checked>
                     <label class="form-check-label" for="sendNow">{{ __('app.send_now') }}</label>
                 </div>
                 <div>
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('app.cancel') }}</button>
-                    <button type="button" class="btn btn-primary" id="createOrderBtn">{{ __('app.create_order') }}</button>
+                    <button type="button" class="btn btn-primary" id="createOrderBtn"><i class="bi bi-check2"></i> <span id="createOrderLabel">{{ __('app.create_order') }}</span></button>
                 </div>
             </div>
         </div>
@@ -127,11 +127,12 @@
                 esc(t.table) + ' ' + esc(o.table ? o.table.number : '-') + '</span><strong>' + money(o.total) + '</strong></div>' +
                 '<div class="small text-muted my-2">' + itemsText(o) + '</div>' +
                 (own ? actionBtn(o.id, 'Served', 'bi-check2-circle', t.serve, 'btn-primary') : '') + '</div>';
-        }).join('') : '<div class="text-center text-muted small py-3">' + esc(t.no_data) + '</div>';
+        }).join('') : '<div class="empty-state"><i class="bi bi-bell-slash"></i>' + esc(t.nothing_ready) + '</div>';
 
         // tables
         document.getElementById('tablesBox').innerHTML = tables.map(function (x) {
-            return '<div class="table-chip ' + esc(x.status) + '">' + esc(t.table) + ' ' + esc(x.number) +
+            return '<div class="table-chip ' + esc(x.status) + '"' + (x.status === 'free' ? ' data-table="' + esc(x.id) + '" role="button" tabindex="0"' : '') + '>' +
+                '<i class="bi ' + (x.status === 'free' ? 'bi-plus-circle' : 'bi-people-fill') + '"></i> ' + esc(t.table) + ' ' + esc(x.number) +
                 '<small>' + esc(x.seats) + ' ' + esc(t.seats) + '</small></div>';
         }).join('');
 
@@ -139,14 +140,15 @@
         document.getElementById('ordersBody').innerHTML = mine.length ? mine.map(function (o) {
             let actions = '';
             if (o.status === 'New') {
-                actions = actionBtn(o.id, 'Sent', 'bi-send', t.send_to_kitchen, 'btn-primary') +
+                actions = '<button class="btn btn-sm btn-outline-primary me-1" data-add="' + o.id + '"><i class="bi bi-plus-lg"></i> ' + esc(t.add_items) + '</button>' +
+                          actionBtn(o.id, 'Sent', 'bi-send', t.send_to_kitchen, 'btn-primary') +
                           actionBtn(o.id, 'Cancelled', 'bi-x-circle', t.cancel_order, 'btn-outline-secondary');
             } else if (o.status === 'Ready') {
                 actions = actionBtn(o.id, 'Served', 'bi-check2-circle', t.serve, 'btn-primary');
             }
             return '<tr><td>' + esc(o.id) + '</td><td>' + esc(o.table ? o.table.number : '-') + '</td><td>' + itemsText(o) +
                 '</td><td>' + badge(o.status) + '</td><td>' + money(o.total) + '</td><td>' + actions + '</td></tr>';
-        }).join('') : '<tr><td colspan="6" class="text-center">' + esc(t.no_data) + '</td></tr>';
+        }).join('') : '<tr><td colspan="6"><div class="empty-state"><i class="bi bi-receipt"></i>' + esc(t.no_orders_yet) + '</div></td></tr>';
     }
 
     async function load() {
@@ -165,14 +167,18 @@
         btn.disabled = true;
         try {
             await api('/orders/' + btn.dataset.id + '/status', 'PATCH', { status: btn.dataset.to });
+            toast(btn.dataset.to === 'Sent' ? t.order_sent : t.order_updated, 'success');
         } catch (e) {
             toast(e.message);
         }
         load();
     });
 
-    // ---- New order (modal) ----
+    // ---- New order / Add items (one modal, two modes) ----
     let menuCache = null;
+    let addToOrderId = null;      // null = new order, otherwise add items to this order
+    let preselectTable = null;
+    const modalEl = document.getElementById('orderModal');
 
     function menuName(m) {
         return (ORDER_UI.locale === 'ar' && m.name_ar) ? m.name_ar : m.name_en;
@@ -186,20 +192,48 @@
         });
 
         document.getElementById('menuList').innerHTML = Object.keys(groups).map(function (c) {
-            return '<div class="text-muted small fw-bold mt-3 mb-1">' + esc(c) + '</div>' + groups[c].map(function (m) {
-                return '<div class="d-flex justify-content-between align-items-center py-1 border-bottom">' +
+            return '<div class="text-muted small fw-bold mt-3 mb-1"><i class="bi bi-tag"></i> ' + esc(c) + '</div>' + groups[c].map(function (m) {
+                return '<div class="menu-row d-flex justify-content-between align-items-center py-2 border-bottom" data-row="' + esc(m.id) + '">' +
                     '<span>' + esc(menuName(m)) + ' <small class="text-muted">' + money(m.price) + '</small></span>' +
-                    '<input type="number" min="0" max="20" value="0" class="form-control form-control-sm" style="width:80px" data-id="' + esc(m.id) + '">' +
-                    '</div>';
+                    '<span class="qty" data-id="' + esc(m.id) + '">' +
+                    '<button type="button" class="btn btn-outline-secondary btn-sm" data-step="-1" aria-label="-">&minus;</button>' +
+                    '<span class="qty-val">0</span>' +
+                    '<button type="button" class="btn btn-outline-primary btn-sm" data-step="1" aria-label="+">+</button>' +
+                    '</span></div>';
             }).join('');
         }).join('');
     }
 
-    document.getElementById('orderModal').addEventListener('show.bs.modal', async function () {
+    // + / - buttons (digits are written by JS, so they stay 0-9 on Arabic devices too)
+    document.getElementById('menuList').addEventListener('click', function (ev) {
+        const b = ev.target.closest('button[data-step]');
+        if (!b) return;
+        const box = b.closest('.qty');
+        const val = box.querySelector('.qty-val');
+        const n = Math.min(20, Math.max(0, Number(val.textContent) + Number(b.dataset.step)));
+        val.textContent = String(n);
+        box.closest('.menu-row').classList.toggle('picked', n > 0);
+    });
+
+    function openModal(opts) {
+        addToOrderId = opts.orderId || null;
+        preselectTable = opts.tableId || null;
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+
+    // "New order" button in the header (no data-bs-toggle needed any more, but keep it working)
+    modalEl.addEventListener('show.bs.modal', async function () {
+        const adding = addToOrderId !== null;
+        document.getElementById('tableGroup').hidden = adding;
+        document.getElementById('sendNowGroup').hidden = adding;
+        document.getElementById('orderModalTitle').textContent = adding ? t.add_items_title.replace(':id', addToOrderId) : t.new_order;
+        document.getElementById('createOrderLabel').textContent = adding ? t.add_to_order : t.create_order;
+
         const free = lastTables.filter(function (x) { return x.status === 'free'; });
         document.getElementById('orderTable').innerHTML =
             '<option value="">' + esc(free.length ? t.choose_table : t.no_free_tables) + '</option>' +
             free.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(t.table) + ' ' + esc(x.number) + ' (' + esc(x.seats) + ' ' + esc(t.seats) + ')</option>'; }).join('');
+        if (preselectTable) document.getElementById('orderTable').value = String(preselectTable);
 
         try {
             if (!menuCache) menuCache = (await api('/menu')).data;
@@ -209,23 +243,46 @@
         }
     });
 
+    modalEl.addEventListener('hidden.bs.modal', function () {
+        addToOrderId = null;
+        preselectTable = null;
+    });
+
+    // Add items button on a New order, and click on a free table chip
+    document.addEventListener('click', function (ev) {
+        const add = ev.target.closest('button[data-add]');
+        if (add) { openModal({ orderId: add.dataset.add }); return; }
+        const chip = ev.target.closest('.table-chip[data-table]');
+        if (chip) openModal({ tableId: chip.dataset.table });
+    });
+
     document.getElementById('createOrderBtn').addEventListener('click', async function () {
         const btn = this;
-        const tableId = document.getElementById('orderTable').value;
-        const items = Array.prototype.map.call(document.querySelectorAll('#menuList input[data-id]'), function (i) {
-            return { menu_item_id: Number(i.dataset.id), quantity: Number(i.value) };
+        const items = Array.prototype.map.call(document.querySelectorAll('#menuList .qty'), function (q) {
+            return { menu_item_id: Number(q.dataset.id), quantity: Number(q.querySelector('.qty-val').textContent) };
         }).filter(function (i) { return i.quantity > 0; });
 
-        if (!tableId) { toast(t.pick_table); return; }
         if (!items.length) { toast(t.add_one_item); return; }
 
         btn.disabled = true;
         try {
-            const created = await api('/orders', 'POST', { table_id: Number(tableId), items: items });
-            if (document.getElementById('sendNow').checked) {
-                await api('/orders/' + created.data.id + '/status', 'PATCH', { status: 'Sent' });
+            if (addToOrderId) {
+                for (const it of items) {
+                    await api('/orders/' + addToOrderId + '/items', 'POST', it);
+                }
+                toast(t.items_added, 'success');
+            } else {
+                const tableId = document.getElementById('orderTable').value;
+                if (!tableId) { toast(t.pick_table); btn.disabled = false; return; }
+                const created = await api('/orders', 'POST', { table_id: Number(tableId), items: items });
+                if (document.getElementById('sendNow').checked) {
+                    await api('/orders/' + created.data.id + '/status', 'PATCH', { status: 'Sent' });
+                    toast(t.order_sent, 'success');
+                } else {
+                    toast(t.order_created, 'success');
+                }
             }
-            bootstrap.Modal.getInstance(document.getElementById('orderModal')).hide();
+            bootstrap.Modal.getInstance(modalEl).hide();
         } catch (e) {
             toast(e.message);
         }

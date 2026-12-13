@@ -60,6 +60,19 @@ return [
     'cancel' => 'إلغاء',
     'no_free_tables' => 'لا توجد طاولات متاحة.',
 
+    'add_items' => 'إضافة أصناف',
+    'add_items_title' => 'إضافة أصناف للطلب رقم :id',
+    'add_to_order' => 'إضافة للطلب',
+    'items_added' => 'تمت إضافة الأصناف للطلب.',
+    'order_created' => 'تم إنشاء الطلب.',
+    'order_sent' => 'تم إرسال الطلب للمطبخ.',
+    'order_updated' => 'تم تحديث الطلب.',
+    'ticket_updated' => 'تم تحديث التذكرة.',
+    'late' => 'متأخر',
+    'no_orders_yet' => 'لا توجد طلبات. اضغطي على طاولة متاحة لبدء طلب.',
+    'nothing_ready' => 'لا يوجد شيء جاهز بعد.',
+    'empty_column' => 'لا توجد تذاكر هنا.',
+
     'statuses' => [
         'New' => 'جديد', 'Sent' => 'مرسل', 'Preparing' => 'قيد التحضير', 'Ready' => 'جاهز',
         'Served' => 'تم التقديم', 'Paid' => 'مدفوع', 'Cancelled' => 'ملغي',

@@ -25,3 +25,24 @@
 
 .refresh-note { color: #9a6b7c; font-size: .8rem; }
 .toast-box { position: fixed; bottom: 1rem; inset-inline-end: 1rem; z-index: 2000; max-width: 360px; }
+
+/* Quantity stepper */
+.qty { display: inline-flex; align-items: center; gap: .4rem; }
+.qty .btn { width: 2rem; height: 2rem; padding: 0; border-radius: 50%; line-height: 1; font-weight: 700; }
+.qty .qty-val { min-width: 1.6rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.menu-row.picked { background: #fff3f7; }
+.menu-row.picked .qty-val { color: #e0527e; }
+
+/* Clickable free table */
+.table-chip.free { cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.table-chip.free:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(111,159,106,.45); }
+.table-chip.occupied { cursor: default; opacity: .9; }
+
+/* Overdue ticket in the kitchen */
+.ticket-card.late { background: #fff1f0; border-color: #d93a3a; animation: pulse-late 2s ease-in-out infinite; }
+.late-tag { color: #d93a3a; font-weight: 700; font-size: .8rem; }
+@keyframes pulse-late { 0%,100% { box-shadow: 0 2px 10px rgba(217,58,58,.15); } 50% { box-shadow: 0 2px 16px rgba(217,58,58,.45); } }
+
+/* Empty states */
+.empty-state { text-align: center; color: #9a6b7c; padding: 1.25rem .5rem; font-size: .9rem; }
+.empty-state i { display: block; font-size: 1.8rem; margin-bottom: .3rem; opacity: .6; }
