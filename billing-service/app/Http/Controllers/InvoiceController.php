@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Invoice;
 use App\Http\Requests\StoreInvoiceRequest;
+use App\Http\Requests\UpdateInvoiceRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Client\ConnectionException;
@@ -193,7 +193,7 @@ class InvoiceController extends Controller
         );
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateInvoiceRequest $request, $id)
     {
         $invoice = Invoice::findOrFail($id);
 
@@ -203,9 +203,7 @@ class InvoiceController extends Controller
             ], 400);
         }
 
-        $data = $request->validate([
-            'discount' => 'required|numeric|min:0|max:100'
-        ]);
+        $data = $request->validated();
 
         $data['discount'] = round(
             $invoice->subtotal * $data['discount'] / 100,

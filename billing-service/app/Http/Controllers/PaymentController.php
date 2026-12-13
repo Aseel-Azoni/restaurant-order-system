@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\StorePaymentRequest;
 use App\Models\Payment;
 use App\Models\Invoice;
 use Illuminate\Support\Facades\Http;
@@ -26,12 +26,9 @@ class PaymentController extends Controller
         return response()->json($payment, 200);
     }
 
-    public function store(Request $request)
+    public function store(StorePaymentRequest $request)
     {
-        $data = $request->validate([
-            'invoice_id' => 'required|exists:invoices,id',
-            'method' => 'required|in:cash,card'
-        ]);
+        $data = $request->validated();
 
         $invoice = Invoice::findOrFail($data['invoice_id']);
 
@@ -109,4 +106,3 @@ class PaymentController extends Controller
         ], 201);
     }
 }
-
