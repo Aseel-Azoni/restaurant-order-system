@@ -7,16 +7,12 @@
 
     <div class="login-card">
 
-        <div class="text-end mb-3">
-            <a href="{{ route('lang.switch', app()->getLocale() === 'ar' ? 'en' : 'ar') }}"
-               lang="{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}">
-                {{ __('messages.language_switch') }}
-            </a>
-        </div>
-
         <div class="brand">
-            🌸
-            <h3 class="mt-3">{{ __('messages.app_name') }}</h3>
+            <div>
+                <i class="bi bi-flower1" style="font-size:2.5rem;color:var(--brand)"></i>
+            </div>
+            <h2 class="mt-2 mb-1">Sakura House</h2>
+            <p class="mt-3">{{ __('messages.app_name') }}</p>
         </div>
 
         <form method="POST" action="{{ route('login') }}">
@@ -57,6 +53,15 @@
             </button>
 
         </form>
+
+
+        <div class="text-center mt-3">
+            <a href="{{ route('lang.switch', app()->getLocale() === 'ar' ? 'en' : 'ar') }}"
+                lang="{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}">
+                    <i class="bi bi-translate"></i>
+                    {{ __('messages.language_switch') }}
+            </a>
+        </div>
 
     </div>
 
