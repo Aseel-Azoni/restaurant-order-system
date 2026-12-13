@@ -12,8 +12,10 @@ class CategoryController extends Controller
     {
         $categories = Category::withCount('menuItems')
             ->when($request->search, function ($q, $s) {
-                $q->where('name_en', 'like', "%$s%")
-                  ->orWhere('name_ar', 'like', "%$s%");
+                $q->where(function ($q) use ($s) {
+                    $q->where('name_en', 'like', "%$s%")
+                      ->orWhere('name_ar', 'like', "%$s%");
+                });
             })
             ->orderBy('id')
             ->paginate(10)
@@ -32,7 +34,7 @@ class CategoryController extends Controller
         Category::create($request->validated());
 
         return redirect()->route('categories.index')
-            ->with('success', 'Category created successfully.');
+            ->with('success', __('app.category_created'));
     }
 
     public function edit(Category $category)
@@ -45,19 +47,19 @@ class CategoryController extends Controller
         $category->update($request->validated());
 
         return redirect()->route('categories.index')
-            ->with('success', 'Category updated successfully.');
+            ->with('success', __('app.category_updated'));
     }
 
     public function destroy(Category $category)
     {
         if ($category->menuItems()->exists()) {
             return redirect()->route('categories.index')
-                ->with('error', 'Cannot delete a category that still has items.');
+                ->with('error', __('app.category_has_items'));
         }
 
         $category->delete();
 
         return redirect()->route('categories.index')
-            ->with('success', 'Category deleted successfully.');
+            ->with('success', __('app.category_deleted'));
     }
 }

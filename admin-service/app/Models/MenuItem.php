@@ -19,4 +19,10 @@ class MenuItem extends Model
     {
         return $this->belongsTo(Category::class);
     }
+
+    // name in the active language (used by the web pages)
+    public function getNameAttribute(): string
+    {
+        return app()->getLocale() === 'ar' ? $this->name_ar : $this->name_en;
+    }
 }

@@ -44,7 +44,7 @@ class UserController extends Controller
         User::create($data);
 
         return redirect()->route('users.index')
-            ->with('success', 'User created successfully.');
+            ->with('success', __('app.user_created'));
     }
 
     public function edit(User $user)
@@ -57,32 +57,35 @@ class UserController extends Controller
     public function update(UserRequest $request, User $user)
     {
         $data = $request->validated();
-        if ($user->id === auth()->id()) {
-           $data['role_id'] = $user->role_id;
-        }
+
         if (! empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
         } else {
             unset($data['password']);
         }
 
+        // the admin can't change their own role by mistake
+        if ($user->id === auth()->id()) {
+            $data['role_id'] = $user->role_id;
+        }
+
         $user->update($data);
 
         return redirect()->route('users.index')
-            ->with('success', 'User updated successfully.');
+            ->with('success', __('app.user_updated'));
     }
 
     public function destroy(User $user)
     {
         if ($user->id === auth()->id()) {
             return redirect()->route('users.index')
-                ->with('error', 'You cannot delete your own account.');
+                ->with('error', __('app.cannot_delete_self'));
         }
 
         $user->tokens()->delete();
         $user->delete();
 
         return redirect()->route('users.index')
-            ->with('success', 'User deleted successfully.');
+            ->with('success', __('app.user_deleted'));
     }
 }

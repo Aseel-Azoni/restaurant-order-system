@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container">
-    <h3>Edit Menu Item</h3>
+    <h3>{{ __('app.edit_menu_item') }}</h3>
     <form method="POST" action="{{ route('menu-items.update', $menu_item) }}">
         @csrf
         @method('PUT')
