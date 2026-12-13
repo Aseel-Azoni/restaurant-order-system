@@ -109,7 +109,7 @@
         type: 'bar',
         data: {
             labels: occupancy.labels,
-            datasets: [{ label: @json(__('messages.dashboard.occupancy_dataset')), data: occupancy.values, backgroundColor: '#0d6efd' }],
+            datasets: [{ label: @json(__('messages.dashboard.occupancy_dataset')), data: occupancy.values, backgroundColor: '#e0527e' }],
         },
         options: chartOptions({ max: 100 }),
     });
@@ -118,7 +118,7 @@
         type: 'bar',
         data: {
             labels: peakHours.labels,
-            datasets: [{ label: @json(__('messages.dashboard.peak_dataset')), data: peakHours.values, backgroundColor: '#198754' }],
+            datasets: [{ label: @json(__('messages.dashboard.peak_dataset')), data: peakHours.values, backgroundColor: '#8a3f5d' }],
         },
         options: chartOptions({ ticks: { precision: 0 } }),
     });
