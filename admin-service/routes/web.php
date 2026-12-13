@@ -7,6 +7,7 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\TableController;
+use App\Http\Controllers\RoomController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -36,4 +37,5 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('menu-items', MenuItemController::class)->except('show');
     Route::resource('users', UserController::class)->except('show');
     Route::resource('tables', TableController::class)->except('show');
+        Route::resource('rooms', RoomController::class)->except('show');
 });

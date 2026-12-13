@@ -30,6 +30,8 @@ return [
         'is_available' => 'التوفر',
         'number'       => 'رقم الطاولة',
         'seats'        => 'عدد المقاعد',
+        'capacity'     => 'السعة',
+        'is_active'    => 'الحالة',
         'status'       => 'الحالة',
     ],
 ];
