@@ -196,6 +196,28 @@ class ReservationService
             ->get();
     }
 
+    /**
+    * Tables (from the Order Service) with enough seats and no overlapping reservation.
+    * Throws RuntimeException when the Order Service is not available.
+     */
+    public function availableTables(string $date, string $start, string $end, int $guests, ?string $token = null): array
+    {
+        $tables = $this->orders->tables($token);
+
+        $busy = Reservation::query()
+            ->whereNotNull('table_id')
+            ->activeOverlapping($date, $start, $end)
+            ->pluck('table_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        return collect($tables)
+            ->filter(fn ($t) => (int) $t['seats'] >= $guests && ! in_array((int) $t['id'], $busy, true))
+            ->map(fn ($t) => ['id' => (int) $t['id'], 'number' => (int) $t['number'], 'seats' => (int) $t['seats']])
+            ->values()
+            ->all();
+    }
+
     private function assertCanTransition(Reservation $reservation, string $newStatus): void
     {
         if (! $this->canTransition($reservation->status, $newStatus)) {
