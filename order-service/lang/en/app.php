@@ -59,6 +59,18 @@ return [
     'pick_table' => 'Select a table.',
     'cancel' => 'Cancel',
     'no_free_tables' => 'No free tables.',
+    'add_items' => 'Add items',
+    'add_items_title' => 'Add items to order #:id',
+    'add_to_order' => 'Add to order',
+    'items_added' => 'Items added to the order.',
+    'order_created' => 'Order created.',
+    'order_sent' => 'Order sent to the kitchen.',
+    'order_updated' => 'Order updated.',
+    'ticket_updated' => 'Ticket updated.',
+    'late' => 'Late',
+    'no_orders_yet' => 'No orders yet. Tap a free table to start one.',
+    'nothing_ready' => 'Nothing is ready yet.',
+    'empty_column' => 'No tickets here.',
 
     'statuses' => [
         'New' => 'New', 'Sent' => 'Sent', 'Preparing' => 'Preparing', 'Ready' => 'Ready',
