@@ -24,10 +24,10 @@ class EnsureRole
         return $next($request);
     }
 
-    // Phase 3: the role comes from Aseel's service (set by AuthenticateWithToken).
-    // The fallback keeps the temporary web login working until we switch it off.
+    // The role always comes from Aseel's service (set by AuthenticateWithToken
+    // for the API and by AuthenticateWebSession for the web pages).
     private function currentRole(Request $request): ?string
     {
-        return $request->attributes->get('auth_user')['role'] ?? $request->user()?->role;
+        return $request->attributes->get('auth_user')['role'] ?? null;
     }
 }

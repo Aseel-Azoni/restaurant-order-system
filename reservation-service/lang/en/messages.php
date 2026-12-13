@@ -23,6 +23,7 @@ return [
         'sign_in'   => 'Sign in',
         'invalid'   => 'Invalid email or password.',
         'forbidden' => 'You do not have permission to access this page.',
+        'service_unavailable' => 'The login service is not available right now. Please try again later.',
     ],
 
     'common' => [
@@ -80,6 +81,13 @@ return [
         'error_conflict'   => 'This room is already booked during the selected time.',
         'error_transition' => 'Cannot change status from :from to :to.',
         'error_order_service' => 'The order service is not available right now. The check-in was not saved. Please try again.',
+        'table'            => 'Table',
+        'select_table'     => 'Select a table',
+        'table_option'     => 'Table :number (:seats seats)',
+        'choose_one'       => 'Choose a room or a table, not both.',
+        'error_tables_unavailable' => 'The tables service is not available right now. You can still book a room.',
+        'error_table_not_found'    => 'This table does not exist.',
+        'error_table_capacity'     => 'This table has :seats seats only.',
 
         // Button labels for moving a reservation to a new status.
         'action' => [
@@ -128,6 +136,10 @@ return [
         'booked'       => 'Booked',
         'book_slot'    => 'Book :room at :time',
         'caption'      => 'Room availability by hour',
+        'resource'           => 'Room / Table',
+        'table_name'         => 'Table :number',
+        'seats'              => ':seats seats',
+        'tables_unavailable' => 'Tables are not shown because the order service is not available.',
     ],
 
     'waiting' => [

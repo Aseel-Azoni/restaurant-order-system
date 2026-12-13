@@ -1,6 +1,9 @@
 @extends('layouts.base')
 
 @section('body')
+
+@php $role = $authUser['role'] ?? null; @endphp
+
 <a class="visually-hidden-focusable" href="#main">{{ __('messages.nav.skip') }}</a>
 
 <nav class="navbar navbar-expand navbar-dark bg-dark" aria-label="{{ __('messages.nav.main') }}">
@@ -8,7 +11,7 @@
         <span class="navbar-brand">{{ __('messages.app_name') }}</span>
 
         <ul class="navbar-nav me-auto">
-            @if (auth()->user()->role === 'admin')
+            @if ($role === 'admin')
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
                        href="{{ route('dashboard') }}"
@@ -25,7 +28,7 @@
                 </li>
             @endif
 
-            @if (auth()->user()->role === 'waiter')
+            @if ($role === 'waiter') 
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('reservations.*') ? 'active' : '' }}"
                        href="{{ route('reservations.index') }}"
@@ -52,6 +55,7 @@
         </ul>
 
         <div class="d-flex align-items-center gap-2">
+            <span class="navbar-text text-light">{{ $authUser['name'] ?? '' }}</span>
             <a class="btn btn-outline-light btn-sm"
                href="{{ route('lang.switch', app()->getLocale() === 'ar' ? 'en' : 'ar') }}"
                lang="{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}">

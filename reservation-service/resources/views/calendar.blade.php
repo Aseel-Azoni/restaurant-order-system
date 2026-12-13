@@ -25,12 +25,16 @@
 
 <p class="text-muted">{{ $day->translatedFormat('l, d F Y') }}</p>
 
+@if ($tablesError)
+    <div class="alert alert-warning" role="alert">{{ $tablesError }}</div>
+@endif
+
 <div class="table-responsive bg-white border rounded">
     <table class="table table-bordered text-center align-middle mb-0">
         <caption class="visually-hidden">{{ __('messages.calendar.caption') }}</caption>
         <thead>
             <tr>
-                <th scope="col">{{ __('messages.calendar.room') }}</th>
+                <th scope="col">{{ __('messages.calendar.resource') }}</th>
                 @foreach ($grid['hours'] as $hour)
                     <th scope="col">{{ sprintf('%02d:00', $hour) }}</th>
                 @endforeach
@@ -39,7 +43,12 @@
         <tbody>
         @forelse ($grid['rows'] as $row)
             <tr>
-                <th scope="row">{{ $row['name'] }}</th>
+                <th scope="row">
+                    {{ $row['name'] }}
+                    @if ($row['type'] === 'table')
+                        <div class="small text-muted">{{ __('messages.calendar.seats', ['seats' => $row['seats']]) }}</div>
+                    @endif
+                </th>
 
                 @foreach ($row['cells'] as $hour => $booking)
                     @if ($booking)
@@ -51,7 +60,7 @@
                     @else
                         <td class="table-success">
                             <a href="{{ route('reservations.create', [
-                                    'room_id'          => $row['id'],
+                                    $row['type'] . '_id' => $row['id'],
                                     'reservation_date' => $date,
                                     'start_time'       => sprintf('%02d:00', $hour),
                                     'end_time'         => sprintf('%02d:00', $hour + 1),

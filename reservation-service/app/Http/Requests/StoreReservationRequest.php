@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Arr;
 
 class StoreReservationRequest extends FormRequest
 {
@@ -41,5 +42,18 @@ class StoreReservationRequest extends FormRequest
             'start_time'       => ['required', 'date_format:H:i'],
             'end_time'         => ['required', 'date_format:H:i', 'after:start_time'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        // A blank select arrives as null. Drop it so "prohibits" only sees a real choice.
+        $blank = array_filter(
+            ['room_id', 'table_id'],
+            fn ($key) => in_array($this->input($key), [null, ''], true)
+        );
+
+        if ($blank) {
+            $this->replace(Arr::except($this->all(), $blank));
+        }
     }
 }

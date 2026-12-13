@@ -22,6 +22,7 @@ return [
         'sign_in'   => 'دخول',
         'invalid'   => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
         'forbidden' => 'ليس لديك صلاحية الدخول لهذه الصفحة.',
+        'service_unavailable' => 'خدمة تسجيل الدخول غير متاحة حالياً، يرجى المحاولة لاحقاً.',
     ],
 
     'common' => [
@@ -81,6 +82,13 @@ return [
         'error_conflict'   => 'هذه الغرفة محجوزة في الوقت المحدد.',
         'error_transition' => 'لا يمكن تغيير الحالة من :from إلى :to.',
         'error_order_service' => 'خدمة الطلبات غير متاحة حالياً. لم يتم حفظ تسجيل الوصول، يرجى المحاولة مرة أخرى.',
+        'table'                    => 'الطاولة',
+        'select_table'             => 'اختر طاولة',
+        'table_option'             => 'طاولة :number (:seats مقاعد)',
+        'choose_one'               => 'اختر غرفة أو طاولة، وليس الاثنين معاً.',
+        'error_tables_unavailable' => 'خدمة الطاولات غير متاحة حالياً. يمكنك حجز غرفة.',
+        'error_table_not_found'    => 'هذه الطاولة غير موجودة.',
+        'error_table_capacity'     => 'هذه الطاولة فيها :seats مقاعد فقط.',
 
         'action' => [
             'confirmed'  => 'تأكيد',
@@ -129,6 +137,10 @@ return [
         'booked'       => 'محجوزة',
         'book_slot'    => 'احجز :room الساعة :time',
         'caption'      => 'توفر الغرف حسب الساعة',
+        'resource'           => 'الغرفة / الطاولة',
+        'table_name'         => 'طاولة :number',
+        'seats'              => ':seats مقاعد',
+        'tables_unavailable' => 'لا تظهر الطاولات لأن خدمة الطلبات غير متاحة.',
     ],
 
     'waiting' => [

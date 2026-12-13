@@ -1,3 +1,7 @@
+@if (! empty($tablesError))
+    <div class="alert alert-warning" role="alert">{{ $tablesError }}</div>
+@endif
+
 <div class="mb-3">
     <label for="customer_name" class="form-label">{{ __('messages.reservations.customer_name') }}</label>
     <input type="text" id="customer_name" name="customer_name"
@@ -16,7 +20,7 @@
 
 <div class="mb-3">
     <label for="room_id" class="form-label">{{ __('messages.reservations.room') }}</label>
-    <select id="room_id" name="room_id" class="form-select @error('room_id') is-invalid @enderror" required>
+    <select id="room_id" name="room_id" class="form-select @error('room_id') is-invalid @enderror">
         <option value="">{{ __('messages.reservations.select_room') }}</option>
         @foreach ($rooms as $room)
             <option value="{{ $room->id }}" @selected(old('room_id', $reservation->room_id ?? request('room_id')) == $room->id)>
@@ -25,6 +29,21 @@
         @endforeach
     </select>
     @error('room_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+</div>
+
+<div class="mb-3">
+    <label for="table_id" class="form-label">{{ __('messages.reservations.table') }}</label>
+    <select id="table_id" name="table_id" class="form-select @error('table_id') is-invalid @enderror"
+            aria-describedby="target-hint">
+        <option value="">{{ __('messages.reservations.select_table') }}</option>
+        @foreach ($tables ?? [] as $table)
+            <option value="{{ $table['id'] }}" @selected(old('table_id', $reservation->table_id ?? request('table_id')) == $table['id'])>
+                {{ __('messages.reservations.table_option', ['number' => $table['number'], 'seats' => $table['seats']]) }}
+            </option>
+        @endforeach
+    </select>
+    @error('table_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    <div id="target-hint" class="form-text">{{ __('messages.reservations.choose_one') }}</div>
 </div>
 
 <div class="mb-3">
