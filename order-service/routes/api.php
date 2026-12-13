@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\StatsController;
 use App\Http\Controllers\Api\TableController;
@@ -20,6 +21,9 @@ Route::middleware('verify.token:admin')->group(function () {
     Route::delete('/tables/{table}', [TableController::class, 'destroy']);
     Route::get('/stats', StatsController::class);
 });
+
+// ---- Menu (read from the Admin Service, used by the waiter page) ----
+Route::middleware('verify.token:waiter,admin')->get('/menu', [MenuController::class, 'index']);
 
 // ---- Orders ----
 Route::middleware('verify.token:admin,waiter,chef,cashier')->group(function () {
