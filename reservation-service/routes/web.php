@@ -8,6 +8,7 @@ use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\WaitingListController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\WebServiceDemoController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -21,18 +22,21 @@ Route::middleware(['web.auth', 'role:admin'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 });
 
-// Waiter only
-Route::middleware(['web.auth', 'role:waiter'])->group(function () {
-    Route::resource('reservations', ReservationController::class)->except(['show', 'destroy']);
-
+// Admin and waiter: read reservations and the waiting list, change a reservation status
+Route::middleware(['web.auth', 'role:admin,waiter'])->group(function () {
+    Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
     Route::patch('reservations/{reservation}/status', [ReservationController::class, 'updateStatus'])
         ->name('reservations.status');
+    Route::get('waiting-list', [WaitingListController::class, 'index'])->name('waiting-list.index');
+    Route::get('web-services', [WebServiceDemoController::class, 'index'])->name('web-services');
+});
 
+// Waiter only
+Route::middleware(['web.auth', 'role:waiter'])->group(function () {
+    Route::resource('reservations', ReservationController::class)->except(['index', 'show', 'destroy']);
     Route::get('calendar', CalendarController::class)->name('calendar');
-
-
     Route::resource('waiting-list', WaitingListController::class)
-        ->only(['index', 'create', 'store', 'destroy'])
+        ->only(['create', 'store', 'destroy'])
         ->parameters(['waiting-list' => 'waitingList']);
 });
 

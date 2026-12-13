@@ -72,6 +72,9 @@ class ReservationController extends Controller
         // using the logged-in waiter's own token.
         if ($data['status'] === 'checked_in') {
             $user = $request->attributes->get('auth_user');
+            
+            // Only a waiter may check a guest in (admin can only confirm/cancel)
+            abort_unless(($user['role'] ?? null) === 'waiter', 403);   
 
             $this->service->checkIn($reservation, $user['id'], $request->attributes->get('auth_token'));
         } else {

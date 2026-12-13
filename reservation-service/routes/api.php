@@ -5,9 +5,12 @@ use App\Http\Controllers\Api\ReservationApiController;
 use App\Http\Controllers\Api\RoomApiController;
 use App\Http\Controllers\Api\StatsController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SoapController;
 
 // Public: lets teammates check that the service is running.
 Route::get('/ping', fn () => ['message' => 'Reservation API is alive']);
+// SOAP web service (XML). The rest of this service is REST (JSON).
+Route::get('/soap/reservations', [SoapController::class, 'wsdl']); // GET /api/soap/reservations?wsdl
 
 // Everything else needs a valid token from Aseel's Admin Service.
 Route::middleware('auth.token')->group(function () {
@@ -18,6 +21,7 @@ Route::middleware('auth.token')->group(function () {
         Route::get('/reservations', [ReservationApiController::class, 'index']);
         Route::patch('/reservations/{reservation}/status', [ReservationApiController::class, 'updateStatus']);
         Route::get('/rooms/{room}', [RoomApiController::class, 'show']);
+        Route::post('/soap/reservations', [SoapController::class, 'handle']);
     });
 
     Route::middleware('role:admin')->group(function () {

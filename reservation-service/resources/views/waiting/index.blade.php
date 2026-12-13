@@ -3,9 +3,12 @@
 @section('title', __('messages.nav.waiting_list'))
 
 @section('content')
+@php $isWaiter = ($authUser['role'] ?? null) === 'waiter'; @endphp
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h4 mb-0">{{ __('messages.nav.waiting_list') }}</h1>
-    <a href="{{ route('waiting-list.create') }}" class="btn btn-primary">{{ __('messages.waiting.add') }}</a>
+    @if ($isWaiter)
+        <a href="{{ route('waiting-list.create') }}" class="btn btn-primary">{{ __('messages.waiting.add') }}</a>
+    @endif
 </div>
 
 <div class="table-responsive bg-white border rounded">
@@ -38,7 +41,7 @@
                     @endif
                 </td>
                 <td class="text-end">
-                    @if ($entry->status === 'waiting')
+                    @if ($isWaiter && $entry->status === 'waiting')
                         <form method="POST" action="{{ route('waiting-list.destroy', $entry) }}" class="d-inline"
                               onsubmit="return confirm('{{ __('messages.waiting.confirm_delete') }}');">
                             @csrf

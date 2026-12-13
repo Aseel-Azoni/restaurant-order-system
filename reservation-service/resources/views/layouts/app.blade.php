@@ -26,6 +26,20 @@
                         {{ __('messages.nav.rooms') }}
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('reservations.*') ? 'active' : '' }}"
+                       href="{{ route('reservations.index') }}"
+                       @if (request()->routeIs('reservations.*')) aria-current="page" @endif>
+                        {{ __('messages.nav.reservations') }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('waiting-list.*') ? 'active' : '' }}"
+                       href="{{ route('waiting-list.index') }}"
+                       @if (request()->routeIs('waiting-list.*')) aria-current="page" @endif>
+                        {{ __('messages.nav.waiting_list') }}
+                    </a>
+                </li> 
             @endif
 
             @if ($role === 'waiter') 
@@ -52,6 +66,13 @@
                     </a>
                 </li>   
             @endif
+           <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('web-services') ? 'active' : '' }}"
+                    href="{{ route('web-services') }}"
+                    @if (request()->routeIs('web-services')) aria-current="page" @endif>
+                    {{ __('webservices.nav') }}
+                </a>
+            </li> 
         </ul>
 
         <div class="d-flex align-items-center gap-2">
